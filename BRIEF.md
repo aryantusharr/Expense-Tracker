@@ -9,7 +9,7 @@ A mobile web app (PWA, installed on an iPhone Home Screen) for tracking and spli
 - No sign-in. The room code is the key. 3 real users, 4 rooms.
 
 ## Where it stands
-- **v3.0.6 is live** (26 Oct 2026; the Last-paid pill with a rolling date shows on every dashboard, plus animated category icons). v3.0.0 (9 Oct) brought the full visual redesign (dark + light) and the Aryan AI assistant; v3.0.3 added the Paid/Share month card, search across all months, the settlements deck, an all-months Dashboard graph and a few fixes.
+- **v3.0.7 is live** (26 Dec 2026; bill reading has two backup models. v3.0.6, 26 Oct: the Last-paid pill with a rolling date shows on every dashboard, plus animated category icons). v3.0.0 (9 Oct) brought the full visual redesign (dark + light) and the Aryan AI assistant; v3.0.3 added the Paid/Share month card, search across all months, the settlements deck, an all-months Dashboard graph and a few fixes.
 - The redesign is finished. Right now the work is tidying code and docs; there is no active feature in progress.
 - The designer is not a developer. They design on a Claude Design canvas; Claude, in the SplitEase project chat, turns designs into code, tests them and ships them.
 
@@ -17,7 +17,7 @@ A mobile web app (PWA, installed on an iPhone Home Screen) for tracking and spli
 Landing · Create room (a chat-style flow) · Join room · Personal setup · Share room · Dashboard · Add Expense (Quick and Items/bill modes) · History · Settings (categories, data export/import, profile sync) · Aryan AI chat.
 
 ## Aryan AI (AAI)
-A chat that only **adds** expenses. The user types ("cig 20", "dinner 450 with Ravi") or adds bill screenshots; AAI shows an editable card, the user confirms, there is a 5-second Undo. Typed text is understood on the phone with plain code. Bills are read by Gemini through Firebase (free tier, with a spare model). Past chats are kept on the phone. A heatmap shows who opened the app. It does not answer questions, show balances or settle.
+A chat that only **adds** expenses. The user types ("cig 20", "dinner 450 with Ravi") or adds bill screenshots; AAI shows an editable card, the user confirms, there is a 5-second Undo. Typed text is understood on the phone with plain code. Bills are read by Gemini through Firebase (free tier, with two backup models). Past chats are kept on the phone. A heatmap shows who opened the app. It does not answer questions, show balances or settle.
 
 ## Design rules
 Premium, not calm. Light and dark only. Warm, slightly playful copy (including Hinglish). Amounts use an in-app keypad; text uses the phone's keyboard. Test data always starts with "Test". Specs: `docs/SplitEase-Design-System.md` in the repo.
@@ -35,7 +35,7 @@ Premium, not calm. Light and dark only. Warm, slightly playful copy (including H
 - Aryan AI adds expenses only (no questions, balances, remind or settle).
 
 ## Known risks
-- **Bill reading is on Gemini's free tier**: about 20 reads a day per model, with a spare model behind it. When both run out, users see a "limit" reply and can type items instead.
+- **Bill reading is on Gemini's free tier**: each model has a daily limit, with two backup models behind the first. When all run out, users see a "limit" reply and can type items instead.
 - **Two gaps in the Firestore security rules**: room-name entries can be deleted by anyone who can reach the database, and an expense write does not check that its room exists. Details in `STATUS.md`. Fixing them needs a rules change on the live project (the designer's explicit yes, after a backup).
 
 ## Open for brainstorming

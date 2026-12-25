@@ -1,18 +1,22 @@
 # SplitEase — status (read this first)
 
-_Last updated: 26 Oct 2026 (v3.0.6 release). Keep this under about 45 lines; move history to `LOG.md`._
+_Last updated: 26 Dec 2026 (v3.0.7 release). Keep this under about 45 lines; move history to `LOG.md`._
 
 ## The app
-- **SplitEase v3.0.6 (build 149) is LIVE** (26 Oct 2026; v3.0.5 build 146 before it) at https://splitease-7bb6c.web.app (Firebase Hosting, project `splitease-7bb6c`, 3 real users, 4 rooms).
+- **SplitEase v3.0.7 (build 150) is LIVE** (26 Dec 2026; v3.0.6 build 149 before it) at https://splitease-7bb6c.web.app (Firebase Hosting, project `splitease-7bb6c`, 3 real users, 4 rooms).
 - PWA expense tracker: shared rooms (roommate splits, balances, settlements) and personal rooms (budget). Installed on the designer's iPhone 13 Pro as a Home-Screen app.
 - Stack: React 19 + Vite 8 + Firestore (no sign-in; the room code is the key) + Framer Motion. Working rules in `AGENTS.md`.
-- Code: GitHub `aryantusharr/Expense-Tracker` (public). Working branch `redesign`; `main` was fast-forwarded to the v3.0.0 release and is protected; tags `v3.0.0`, `v3.0.3`, `v3.0.4`, `v3.0.5`, `v3.0.6` (3.0.1 and 3.0.2 were never live).
-- Tests: `npm test` → 278 pass. Lint is clean. Build and deploy run on the designer's Mac (the `node_modules` there are macOS builds).
+- Code: GitHub `aryantusharr/Expense-Tracker` (public). Working branch `redesign`; `main` was fast-forwarded to the v3.0.0 release and is protected; tags `v3.0.0`, `v3.0.3`, `v3.0.4`, `v3.0.5`, `v3.0.6`, `v3.0.7` (3.0.1 and 3.0.2 were never live).
+- Tests: `npm test` → 279 pass. Lint: no errors (2 long-file warnings). Build and deploy run on the designer's Mac (the `node_modules` there are macOS builds).
 
 ## What shipped in v3
 - Full visual redesign (dark + light), all screens: onboarding, dashboard, add expense (Quick + Items), history, settings, import/export.
 - **Aryan AI (AAI)**: chat assistant that ADDS expenses from typed text or bill screenshots (Gemini through Firebase AI Logic + App Check, free tier with a spare model). Past chats, errors as replies, per-member app-opens heatmap. Guide: `docs/AAI.md`.
 - Amounts use the in-app keypad; text fields use the phone's keyboard. Version/What's-new system. Learned categories.
+
+## What shipped in v3.0.7 (26 Dec 2026)
+- Bill reading tries `gemini-3.5-flash-lite`, then `gemini-helium`, then `gemini-3.8-flash` (moves on when one hits its daily limit, errors or stalls).
+- Test project only: App Check score 0.9 → 0.5 and replay protection off, same as live (both were blocking bill reads there).
 
 ## What shipped in v3.0.4–3.0.6 (26 Oct 2026)
 - 3.0.6: the hero shows only the label, amount and the pill — the "X owes you" / "Nothing to settle" sentence and avatars are gone in every state.
@@ -35,13 +39,13 @@ See "Open" in `PLAN.md`. Right now: rules hardening; optional AI-monitoring swit
 
 ## Recent changes (since the last full refresh, 26 Oct 2026)
 _One line per session; emptied at each full refresh. If this list is long, the rest of this file may be slightly behind._
-- 26 Oct · A "Test App" page on the canvas opens the current build with test data (no live database); rebuilt from the code on request.
 
 ## Bugs and change requests of 26 Oct 2026
 All six bugs and change requests 1 and 3 are fixed and LIVE in v3.0.3. Change 2 ("Not logged" redesign) was dropped. No open bugs known.
 
 ## Known risks
-- **Gemini free tier**: about 20 bill reads/day per model (main + spare). When both are used up the chat shows the LIMIT reply and the user types items instead. Options to weigh: watch usage, add another fallback, or move to a paid tier.
+- **Gemini free tier**: each model has its own daily limit (3.8 Flash about 20; the others not confirmed). When all three are used up the chat shows the LIMIT reply and the user types items instead.
+- **Cause of the 26 Dec "SERVICE · UNAVAILABLE" on live not proven**: the DETAILS line hides App Check refusals. If it returns, show the real error code first.
 - **Firestore rules hardening (open)**: (1) `roomNames` entries can be deleted by anyone (`allow delete: if true`, `firestore.rules` line 64); (2) expense and opens writes only check the room-code format, not that the room exists (lines 46 and 53). Fix goes through the test project first; live rules deploy needs the designer's yes and a fresh backup.
 
 ## Known quirks
