@@ -11,12 +11,16 @@ import { BILL_SCHEMA, billPrompt, normaliseRead } from './billParse.js';
 import { toDateStr } from './common.js';
 
 /**
- * The one place the model names live (free on the Gemini Developer API, checked 4 Oct 2026; 2.5 is closed to new projects).
- * main: best reader, but the free tier allows only 20 reads/day per project. spare: used automatically once main's
- * daily reads are gone (designer's call, 4 Oct) — LIMIT only shows when both are used up.
+ * The one place the model names live, in the order they are tried (designer's call, 26 Dec 2026; all free on the Gemini
+ * Developer API). The next one takes over when a model has used up its day, errors or stalls — LIMIT only shows when
+ * all are used up.
  */
-export const BILL_MODELS = { main: 'gemini-3.8-flash', spare: 'gemini-3.5-flash-lite' };
-const K_SPARE = 'splitease_aai_spare_day';          // this phone already saw main's daily limit today → go straight to spare
+export const BILL_MODELS = [
+  { id: 'gemini-3.5-flash-lite', wait: 15000 },        // first: fastest on test (helium stalled past 20s, 26 Dec)
+  { id: 'gemini-helium', thinking: 'LOW', wait: 20000 },
+  { id: 'gemini-3.8-flash', thinking: 'LOW' },           // last: no own wait, gets the rest of the minute
+];
+const K_USED = 'splitease_aai_used_today';          // models this phone already saw hit their daily limit today
 
 const LIVE_PROJECT = 'splitease-7bb6c';
 const MAX_EDGE = 1600;
@@ -42,13 +46,13 @@ function setUp() {
   return ai;
 }
 
-const modelFor = which => (models[which] ||= getGenerativeModel(setUp(), {
-  model: BILL_MODELS[which],
-  generationConfig: { responseMimeType: 'application/json', responseJsonSchema: BILL_SCHEMA, ...(which === 'main' ? { thinkingConfig: { thinkingLevel: 'LOW' } } : {}) },
+const modelFor = ({ id, thinking }) => (models[id] ||= getGenerativeModel(setUp(), {
+  model: id,
+  generationConfig: { responseMimeType: 'application/json', responseJsonSchema: BILL_SCHEMA, ...(thinking ? { thinkingConfig: { thinkingLevel: thinking } } : {}) },
 }));
 const dayLimit = e => e?.customErrorData?.status === 429 && /PerDay|per day/i.test(`${e.message} ${JSON.stringify(e.customErrorData?.errorDetails || '')}`);
-const spareToday = today => { try { return localStorage.getItem(K_SPARE) === today; } catch { return false; } };
-const markSpare = today => { try { localStorage.setItem(K_SPARE, today); } catch { /* private mode */ } };
+const usedToday = today => { try { const v = JSON.parse(localStorage.getItem(K_USED)); return v?.day === today ? v.ids : []; } catch { return []; } };
+const markUsed = (today, id) => { try { localStorage.setItem(K_USED, JSON.stringify({ day: today, ids: [...usedToday(today), id] })); } catch { /* private mode */ } };
 
 /** Called when "+" is tapped: set up App Check (loads the reCAPTCHA script) while the photo picker is open. */
 export function warm() { try { setUp(); } catch { /* not set up → the read itself reports it */ } }
@@ -78,7 +82,9 @@ export async function readBill(blobs, { categories = [], signal, now = new Date(
   if (typeof navigator !== 'undefined' && navigator.onLine === false) { const e = new Error('offline'); e.code = 'NET'; throw e; }
   setUp();
   const today = toDateStr(now);
-  let which = spareToday(today) ? 'spare' : 'main';
+  const used = usedToday(today);
+  const queue = BILL_MODELS.filter((m, i) => i === BILL_MODELS.length - 1 || !used.includes(m.id));
+  let next = 0;
   const images = await Promise.all(blobs.slice(0, 4).map(shrink));
   const parts = [
     { text: billPrompt({ categories, today: toDateStr(now), count: images.length }) },
@@ -90,14 +96,27 @@ export async function readBill(blobs, { categories = [], signal, now = new Date(
   const hard = setTimeout(stop, HARD_TIMEOUT_MS);
   try {
     for (let attempt = 0; ; attempt++) {
+      const model = queue[next];
+      const hasNext = next < queue.length - 1;
+      const one = new AbortController();                             // this attempt only
+      const pass = () => one.abort();
+      ctl.signal.addEventListener('abort', pass);
+      const stall = hasNext ? setTimeout(pass, model.wait) : null;
       try {
-        const res = await modelFor(which).generateContent({ contents: [{ role: 'user', parts }] }, { signal: ctl.signal });
-        return { ...normaliseRead(res.response.text(), { now }), model: which };
+        const res = await modelFor(model).generateContent({ contents: [{ role: 'user', parts }] }, { signal: one.signal });
+        return { ...normaliseRead(res.response.text(), { now }), model: model.id };
       } catch (e) {
         if (ctl.signal.aborted) { const a = new Error('aborted'); a.code = signal?.aborted ? 'ABORTED' : 'SLOW_ABORT'; throw a; }
-        if (which === 'main' && dayLimit(e)) { markSpare(today); which = 'spare'; attempt--; continue; }   // main's 20 are gone → spare
+        const out = dayLimit(e);
+        if (out) markUsed(today, model.id);
+        const status = e?.customErrorData?.status;
+        const broken = one.signal.aborted || status >= 500 || status === 400 || status === 404;
+        if (hasNext && (out || broken)) { next++; attempt = -1; continue; }   // used up, stalled or down → the next model
         if (e?.code === 'PARSE' && attempt === 0) continue;          // a broken JSON reply: one silent retry
         throw e;
+      } finally {
+        clearTimeout(stall);
+        ctl.signal.removeEventListener('abort', pass);
       }
     }
   } finally {

@@ -8,7 +8,7 @@ AAI only **adds expenses**. The user opens it from the pill on the Dashboard hea
 ## How it works
 - **Typed text** is understood on the phone with plain code, no AI and no network (`src/aai/parse.js` and helpers). It never hits a usage limit.
 - **Bill screenshots** are the only AI part: up to 4 images → one request to Gemini through Firebase AI Logic, App Check attached (`src/aai/billRead.js`). The model returns JSON; the phone does all the maths and checks (`billParse.js`). Screenshots are never stored.
-- **Models:** main `gemini-3.8-flash`, spare `gemini-3.5-flash-lite` (constants in `billRead.js`). Free tier ≈ 20 reads/day/project per model; when both are used up the user sees the LIMIT reply. Offline reads wait in IndexedDB (`billQueue.js`) and run when back online.
+- **Models**, tried in this order (`BILL_MODELS` in `billRead.js`): `gemini-3.5-flash-lite`, then `gemini-helium`, then `gemini-3.8-flash`. The next takes over when one has used up its day, errors or stalls (15s, 20s, then the rest of the minute). When all are used up the user sees the LIMIT reply. Offline reads wait in IndexedDB (`billQueue.js`) and run when back online.
 - **Live safety:** the live build has no reCAPTCHA site key and `billRead.js` refuses the live project unless `VITE_AAI_BILLS_LIVE=yes`; both are set only at release.
 - **Chats** are kept on the phone (`splitease_aai_chats`, `chatStore.js`): editable until 1 minute after closing, then read-only; newest 30 / 30 days per room.
 - **App opens** (for the heatmap): `rooms/{code}/opens/{memberId}_{yyyy-mm-dd}` written once per app open (`hooks/useRecordOpen.js`, `services/opensService.js`).

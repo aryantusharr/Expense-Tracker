@@ -10,15 +10,12 @@ export const BUILD_ID = __APP_BUILD_ID__;                // unique per build (al
 
 /** This release's notes — the What's new sheet (layout A: NEW / IMPROVED / FIXED). One line per change: the build number counts them. */
 export const RELEASE = {
-  date: '26 OCT 2026',
+  date: '26 DEC 2026',
   new: [],
-  improved: [
-    'Your last payment is now a pill with a rolling date on the top card — today, the date and the day glide past',
-    'Everyone sees it now — whether you owe, are owed or are all square, and in personal rooms too',
-    'The top card is cleaner — just the amount and your last payment, no extra line under it',
-    'Category icons come alive with a small motion of their own',
+  improved: [],
+  fixed: [
+    'Aryan AI bill reading is quicker, and moves to a backup model when one is slow or down',
   ],
-  fixed: [],
 };
 export const CHANGE_COUNT = RELEASE.new.length + RELEASE.improved.length + RELEASE.fixed.length;
 
