@@ -6,7 +6,7 @@ _Last updated: 26 Dec 2026 (v3.0.7 release). Keep this under about 45 lines; mov
 - **SplitEase v3.0.7 (build 150) is LIVE** (26 Dec 2026; v3.0.6 build 149 before it) at https://splitease-7bb6c.web.app (Firebase Hosting, project `splitease-7bb6c`, 3 real users, 4 rooms).
 - PWA expense tracker: shared rooms (roommate splits, balances, settlements) and personal rooms (budget). Installed on the designer's iPhone 13 Pro as a Home-Screen app.
 - Stack: React 19 + Vite 8 + Firestore (no sign-in; the room code is the key) + Framer Motion. Working rules in `AGENTS.md`.
-- Code: GitHub `aryantusharr/Expense-Tracker` (public). Working branch `redesign`; `main` was fast-forwarded to the v3.0.0 release and is protected; tags `v3.0.0`, `v3.0.3`, `v3.0.4`, `v3.0.5`, `v3.0.6`, `v3.0.7` (3.0.1 and 3.0.2 were never live).
+- Code: GitHub `aryantusharr/Expense-Tracker` (public). `main` holds the latest code and is protected; the redesign is finished and its branch is closed (start new work on a new branch from `main`); tags `v3.0.0`, `v3.0.3`, `v3.0.4`, `v3.0.5`, `v3.0.6`, `v3.0.7` (3.0.1 and 3.0.2 were never live).
 - Tests: `npm test` → 279 pass. Lint: no errors (2 long-file warnings). Build and deploy run on the designer's Mac (the `node_modules` there are macOS builds).
 
 ## What shipped in v3

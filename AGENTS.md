@@ -3,7 +3,7 @@
 These rules work for any assistant that edits this repo from the designer's Mac (Antigravity, Gemini CLI, VS Code assistants, Cursor, and so on). No tool is required; the files carry all the context.
 
 ## Start of every session (read in this order, stop when you have enough)
-0. Run `git pull origin redesign` first. Only one assistant should work on the repo at a time.
+0. Run `git pull origin <current branch>` first. Only one assistant should work on the repo at a time.
 1. `STATUS.md` — where the app and the work stand right now (short).
 2. `ARCHITECTURE.md` — which screen lives in which folder.
 3. Only then the one doc you need: `PLAN.md` (checklist), `docs/AAI.md` (Aryan AI), `docs/SplitEase-Design-System.md` (tokens + screen specs), `LOG.md` (history, read only when digging).
@@ -33,7 +33,7 @@ The owner is a designer, not a developer. They designed the whole redesign on a 
 - Live app: Firebase project `splitease-7bb6c`, 3 real users. Never deploy to it, write to its Firestore, or change its rules without the designer's explicit "yes" in this conversation for that specific action.
 - Before anything touches live data (Firestore data or rules): take a full local JSON backup (`scripts/backup-firestore.mjs`) and tell the designer where it is. A hosting-only deploy changes no data and needs no backup.
 - Do all development and testing against the test project `splitease-test-2026` (and the `phone-test` preview). Keep them — delete only if the designer asks.
-- Work on the `redesign` branch; one commit per meaningful step. Don't force-push or rewrite `main` (it is protected).
+- Start each new piece of work on a new branch from `main`; one commit per meaningful step. Don't force-push or rewrite `main` (it is protected).
 - Firestore schema, collection names, field names and localStorage keys must stay compatible so existing users keep their data and rooms.
 - Never ask the designer to paste a password or secret into chat. `.env*` files are git-ignored — keep it that way and don't print their values.
 - **This repository is PUBLIC.** Never put real names, emails, real room codes, keys or user data in any tracked file (docs, comments, tests, commit messages). Say "the designer" / "the owner", and use ROOM-* labels for test rooms.
